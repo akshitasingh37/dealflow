@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account record storing personal contact details isolated from public directory data.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 200 },
+        "representativeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "companyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "representativeName", "companyId", "createdAt", "updatedAt"]
+    },
+    "CompanyProfile": {
+      "title": "CompanyProfile",
+      "description": "B2B company profile containing offerings, capabilities, requirements, commercial terms, regions served, and certifications.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "representativeName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "industry": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "companySize": { "type": "string", "enum": ["1-10", "11-50", "51-200", "201-500", "500+"] },
+        "businessRoles": { "type": "array", "description": "Up to 3 roles: Buyer, Seller, Collaborator" },
+        "offerings": { "type": "array", "description": "Up to 20 products or services offered" },
+        "capabilities": { "type": "array", "description": "Up to 20 operational capabilities" },
+        "requirementSummary": { "type": "string", "maxLength": 1000 },
+        "requiredProduct": { "type": "string", "maxLength": 200 },
+        "requiredIndustry": { "type": "string", "maxLength": 80 },
+        "requiredQuantity": { "type": "number" },
+        "requiredQuantityUnit": { "type": "string", "maxLength": 60 },
+        "requiredDeliveryRegion": { "type": "string", "maxLength": 120 },
+        "requiredCertifications": { "type": "array", "description": "Up to 15 required certifications" },
+        "requiredBudgetLabel": { "type": "string", "maxLength": 100 },
+        "moq": { "type": "number" },
+        "moqUnit": { "type": "string", "maxLength": 60 },
+        "budgetMinInr": { "type": "number" },
+        "budgetMaxInr": { "type": "number" },
+        "regionsServed": { "type": "array", "description": "Up to 20 geographic regions served" },
+        "certifications": { "type": "array", "description": "Up to 15 company certifications" },
+        "isPublicDirectory": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "representativeName",
+        "description",
+        "industry",
+        "city",
+        "state",
+        "companySize",
+        "businessRoles",
+        "offerings",
+        "capabilities",
+        "requirementSummary",
+        "requiredProduct",
+        "requiredIndustry",
+        "requiredQuantity",
+        "requiredQuantityUnit",
+        "requiredDeliveryRegion",
+        "requiredCertifications",
+        "requiredBudgetLabel",
+        "moq",
+        "moqUnit",
+        "budgetMinInr",
+        "budgetMaxInr",
+        "regionsServed",
+        "certifications",
+        "isPublicDirectory",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ConnectionRequest": {
+      "title": "ConnectionRequest",
+      "description": "B2B partnership connection request sent from one company to a matched business.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderCompanyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderCompanyName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "targetUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetCompanyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetCompanyName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "targetIsDemo": { "type": "boolean" },
+        "direction": { "type": "string", "enum": ["supplier", "opportunity"] },
+        "matchScore": { "type": "number" },
+        "matchReasons": { "type": "array", "description": "Up to 8 match reasons" },
+        "message": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "senderUserId",
+        "senderCompanyId",
+        "senderCompanyName",
+        "targetUserId",
+        "targetCompanyId",
+        "targetCompanyName",
+        "targetIsDemo",
+        "direction",
+        "matchScore",
+        "matchReasons",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Recent matchmaking and partnership activity entries for a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["requirement_extracted", "profile_updated", "connection_sent", "connection_accepted", "connection_rejected"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "detail": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "type", "title", "detail", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user profile documents accessible only by the authenticated owner."
+    },
+    "/companies/{companyId}": {
+      "schema": { "$ref": "#/entities/CompanyProfile" },
+      "description": "Registered B2B company profiles for matchmaking discovery and owner editing."
+    },
+    "/connectionRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/ConnectionRequest" },
+      "description": "B2B connection requests accessible strictly to sender and target recipient."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Owner-scoped recent matchmaking activity feed."
+    }
+  }
+}

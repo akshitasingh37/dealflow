@@ -1,0 +1,290 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 240));
+    }
+
+    // Entity 1: Private UserAccount validation
+    function isValidUserAccount(data) {
+      return data.keys().hasAll(['uid', 'email', 'representativeName', 'companyId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'representativeName', 'companyId', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.representativeName is string && data.representativeName.size() >= 1 && data.representativeName.size() <= 120
+        && isValidId(data.companyId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity 2: CompanyProfile validation (strictly aligned with firebase-blueprint.json)
+    function isValidCompanyProfile(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'representativeName', 'description',
+          'industry', 'city', 'state', 'companySize', 'businessRoles',
+          'offerings', 'capabilities', 'requirementSummary', 'requiredProduct',
+          'requiredIndustry', 'requiredQuantity', 'requiredQuantityUnit',
+          'requiredDeliveryRegion', 'requiredCertifications', 'requiredBudgetLabel',
+          'moq', 'moqUnit', 'budgetMinInr', 'budgetMaxInr',
+          'regionsServed', 'certifications', 'isPublicDirectory', 'isDemo',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'representativeName', 'description',
+          'industry', 'city', 'state', 'companySize', 'businessRoles',
+          'offerings', 'capabilities', 'requirementSummary', 'requiredProduct',
+          'requiredIndustry', 'requiredQuantity', 'requiredQuantityUnit',
+          'requiredDeliveryRegion', 'requiredCertifications', 'requiredBudgetLabel',
+          'moq', 'moqUnit', 'budgetMinInr', 'budgetMaxInr',
+          'regionsServed', 'certifications', 'isPublicDirectory', 'isDemo',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 140
+        && data.representativeName is string && data.representativeName.size() >= 1 && data.representativeName.size() <= 120
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 1500
+        && data.industry is string && data.industry.size() >= 2 && data.industry.size() <= 80
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.state is string && data.state.size() >= 2 && data.state.size() <= 80
+        && data.companySize in ['1-10', '11-50', '51-200', '201-500', '500+']
+        && data.businessRoles is list && data.businessRoles.size() >= 1 && data.businessRoles.size() <= 3
+        && data.businessRoles.hasOnly(['Buyer', 'Seller', 'Collaborator'])
+        && isBoundedStringList(data.offerings, 20)
+        && isBoundedStringList(data.capabilities, 20)
+        && data.requirementSummary is string && data.requirementSummary.size() <= 1000
+        && data.requiredProduct is string && data.requiredProduct.size() <= 200
+        && data.requiredIndustry is string && data.requiredIndustry.size() <= 80
+        && data.requiredQuantity is number && data.requiredQuantity >= 0 && data.requiredQuantity <= 100000000
+        && data.requiredQuantityUnit is string && data.requiredQuantityUnit.size() <= 60
+        && data.requiredDeliveryRegion is string && data.requiredDeliveryRegion.size() <= 120
+        && isBoundedStringList(data.requiredCertifications, 15)
+        && data.requiredBudgetLabel is string && data.requiredBudgetLabel.size() <= 100
+        && data.moq is number && data.moq >= 0 && data.moq <= 100000000
+        && data.moqUnit is string && data.moqUnit.size() <= 60
+        && data.budgetMinInr is number && data.budgetMinInr >= 0 && data.budgetMinInr <= 1000000000
+        && data.budgetMaxInr is number && data.budgetMaxInr >= 0 && data.budgetMaxInr <= 1000000000
+        && isBoundedStringList(data.regionsServed, 20)
+        && isBoundedStringList(data.certifications, 15)
+        && data.isPublicDirectory is bool
+        && data.isDemo is bool && data.isDemo == false
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity 3: ConnectionRequest validation
+    function isValidConnectionRequest(data) {
+      return data.keys().hasAll([
+          'id', 'senderUserId', 'senderCompanyId', 'senderCompanyName',
+          'targetUserId', 'targetCompanyId', 'targetCompanyName', 'targetIsDemo',
+          'direction', 'matchScore', 'matchReasons', 'message',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'senderUserId', 'senderCompanyId', 'senderCompanyName',
+          'targetUserId', 'targetCompanyId', 'targetCompanyName', 'targetIsDemo',
+          'direction', 'matchScore', 'matchReasons', 'message',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.senderUserId)
+        && isValidId(data.senderCompanyId)
+        && data.senderCompanyName is string && data.senderCompanyName.size() >= 2 && data.senderCompanyName.size() <= 140
+        && isValidId(data.targetUserId)
+        && isValidId(data.targetCompanyId)
+        && data.senderCompanyId != data.targetCompanyId
+        && data.targetCompanyName is string && data.targetCompanyName.size() >= 2 && data.targetCompanyName.size() <= 140
+        && data.targetIsDemo is bool
+        && data.direction in ['supplier', 'opportunity']
+        && data.matchScore is number && data.matchScore >= 0 && data.matchScore <= 100
+        && isBoundedStringList(data.matchReasons, 8)
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 2000
+        && data.status in ['pending', 'accepted', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity 4: ActivityLog validation
+    function isValidActivityLog(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'type', 'title', 'detail', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'type', 'title', 'detail', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.type in ['requirement_extracted', 'profile_updated', 'connection_sent', 'connection_accepted', 'connection_rejected']
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+        && data.detail is string && data.detail.size() >= 2 && data.detail.size() <= 400
+        && data.createdAt is timestamp;
+    }
+
+    // Collection 1: Private User Accounts (PII strictly owner-only, no list)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isVerifiedEmail()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserAccount(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/companies/$(incoming().companyId));
+      allow update: if isVerifiedEmail()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserAccount(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['representativeName', 'companyId', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Collection 2: B2B Company Profiles
+    match /companies/{companyId} {
+      allow get: if isSignedIn()
+        && isValidId(companyId)
+        && (existing().isPublicDirectory == true || existing().ownerId == request.auth.uid);
+
+      allow list: if isSignedIn()
+        && (resource.data.isPublicDirectory == true || resource.data.ownerId == request.auth.uid);
+
+      allow create: if isVerifiedEmail()
+        && isValidId(companyId)
+        && isValidCompanyProfile(incoming())
+        && incoming().id == companyId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedEmail()
+        && isValidId(companyId)
+        && isValidCompanyProfile(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().isDemo == existing().isDemo
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'representativeName', 'description', 'industry', 'city', 'state',
+            'companySize', 'businessRoles', 'offerings', 'capabilities',
+            'requirementSummary', 'requiredProduct', 'requiredIndustry',
+            'requiredQuantity', 'requiredQuantityUnit', 'requiredDeliveryRegion',
+            'requiredCertifications', 'requiredBudgetLabel',
+            'moq', 'moqUnit', 'budgetMinInr', 'budgetMaxInr',
+            'regionsServed', 'certifications', 'isPublicDirectory', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedEmail()
+        && isValidId(companyId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // Collection 3: B2B Connection Requests (Terminal State Locked)
+    match /connectionRequests/{requestId} {
+      allow get: if isSignedIn()
+        && isValidId(requestId)
+        && (existing().senderUserId == request.auth.uid || existing().targetUserId == request.auth.uid);
+
+      allow list: if isSignedIn()
+        && (resource.data.senderUserId == request.auth.uid || resource.data.targetUserId == request.auth.uid);
+
+      allow create: if isVerifiedEmail()
+        && isValidId(requestId)
+        && isValidConnectionRequest(incoming())
+        && incoming().id == requestId
+        && incoming().senderUserId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/companies/$(incoming().senderCompanyId))
+        && get(/databases/$(database)/documents/companies/$(incoming().senderCompanyId)).data.ownerId == request.auth.uid;
+
+      allow update: if isVerifiedEmail()
+        && isValidId(requestId)
+        && isValidConnectionRequest(incoming())
+        && existing().status == 'pending'
+        && incoming().id == existing().id
+        && incoming().senderUserId == existing().senderUserId
+        && incoming().targetUserId == existing().targetUserId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Target recipient accepts or rejects pending request
+          (existing().targetUserId == request.auth.uid
+            && incoming().status in ['accepted', 'rejected']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          ||
+          // Action 2: Sender simulates response on a fictional Demo Directory target
+          (existing().senderUserId == request.auth.uid
+            && existing().targetIsDemo == true
+            && incoming().status in ['accepted', 'rejected']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          ||
+          // Action 3: Sender edits pending message text before response
+          (existing().senderUserId == request.auth.uid
+            && incoming().status == 'pending'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['message', 'updatedAt']))
+        );
+
+      allow delete: if isVerifiedEmail()
+        && isValidId(requestId)
+        && existing().senderUserId == request.auth.uid
+        && existing().status == 'pending';
+    }
+
+    // Collection 4: Owner-Scoped Recent Activity Logs
+    match /activityLogs/{logId} {
+      allow get: if isSignedIn()
+        && isValidId(logId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedEmail()
+        && isValidId(logId)
+        && isValidActivityLog(incoming())
+        && incoming().id == logId
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isVerifiedEmail()
+        && isValidId(logId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: light;
+    background-color: #F7F5F0;
+    color: #0E2240;
+  }
+
+  body {
+    background-color: #F7F5F0;
+    color: #0E2240;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  select option {
+    background-color: #FFFFFF;
+    color: #0E2240;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Coredealing AI Robot Mascot lightweight compositor animations */
+@keyframes robot-float {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+@keyframes robot-shadow-breathe {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.34;
+  }
+  50% {
+    transform: scaleX(0.82);
+    opacity: 0.18;
+  }
+}
+
+@keyframes robot-head-sway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-2.2deg);
+  }
+  75% {
+    transform: rotate(2.2deg);
+  }
+}
+
+@keyframes robot-blink {
+  0%, 44%, 48%, 92%, 96%, 100% {
+    transform: scaleY(1);
+  }
+  46%, 94% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes robot-wave-idle {
+  0%, 74%, 100% {
+    transform: rotate(0deg);
+  }
+  78% {
+    transform: rotate(-26deg);
+  }
+  82% {
+    transform: rotate(-10deg);
+  }
+  86% {
+    transform: rotate(-28deg);
+  }
+  90% {
+    transform: rotate(-12deg);
+  }
+  95% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes robot-wave-active {
+  0%, 100% {
+    transform: rotate(-20deg);
+  }
+  50% {
+    transform: rotate(-42deg);
+  }
+}
+
+@keyframes robot-scan-beam {
+  0%, 100% {
+    transform: translate3d(0, -8px, 0);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(0, 10px, 0);
+    opacity: 0.9;
+  }
+}
+
+@keyframes robot-antenna-pulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes robot-think-eyes {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0);
+  }
+  33% {
+    transform: translate3d(-2.5px, -1.5px, 0);
+  }
+  66% {
+    transform: translate3d(2.5px, -1.5px, 0);
+  }
+}
+
+@keyframes robot-success-hop {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  35% {
+    transform: translate3d(0, -6px, 0);
+  }
+  65% {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+.robot-float-anim {
+  animation: robot-float 3.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.robot-shadow-anim {
+  animation: robot-shadow-breathe 3.4s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.robot-head-sway {
+  animation: robot-head-sway 5.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+}
+
+.robot-eye-blink {
+  animation: robot-blink 5.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.robot-arm-wave-idle {
+  animation: robot-wave-idle 7.5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 20% 20%;
+}
+
+.robot-arm-wave-active {
+  animation: robot-wave-active 0.45s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 20% 20%;
+}
+
+.robot-scan-line {
+  animation: robot-scan-beam 1.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.robot-antenna-glow {
+  animation: robot-antenna-pulse 2.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.robot-think-gaze {
+  animation: robot-think-eyes 2.2s ease-in-out infinite;
+}
+
+.robot-success-bounce {
+  animation: robot-success-hop 0.95s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
